@@ -16,10 +16,11 @@ A declaration is valid until a pre-registered sequential test on randomly audite
 | `simulate.py` | Stylised classifier and scenario definitions used by the simulations |
 | `experiments.py` | All simulation experiments in the paper (main table, sensitivity, label delay, effect size, false-alarm level, trajectories) |
 | `case_digits.py` | Real-classifier study: neural network on UCI handwritten digits under sensor noise, blur, camera shift, gradual noise and a labeling-convention change |
+| `label_free_verdict.py` | Baseline that uses the label-free estimate itself as the verdict (no labels) |
 | `figures.py` | Paper figures from the results files |
 | `case_study.py` | Runs the monitor on real model outputs (`outputs.npz`) |
 | `thesis_integration/export_outputs.py` | Exports 27-class aligned predictions from the plant-disease thesis model (PlantVillage to PlantDoc) |
-| `results/simulation_results.csv` | Output of `simulate.py` |
+| `results/` | Result files behind every table and figure: `main.csv`, `sensitivity.csv`, `label_delay.csv`, `effect_size.csv`, `delta.csv` (simulations), `digits.csv` (real classifier), `label_free_verdict.csv` (baseline). `simulation_results.csv` is an earlier standalone run of `simulate.py` with different seeds and is not used in the paper |
 | `tests/` | Checks of the false-alarm bound, detection, ATC, label savings, class mapping and masking |
 | `docs/literature_log.xlsx` | Annotated literature log (20 papers, legal sources, reading queue) |
 
@@ -29,24 +30,27 @@ A declaration is valid until a pre-registered sequential test on randomly audite
 pip install -r requirements.txt
 python -m pytest -q          # 7 tests, about 20 seconds
 python experiments.py        # about 3 minutes on 2 cores; writes results/*.csv
-python case_digits.py        # about 6 minutes; writes results/digits*.{csv,json}
+python case_digits.py        # about 7 minutes; writes results/digits*.{csv,json}
+python label_free_verdict.py # about 8 minutes; writes results/label_free_verdict.csv
 python figures.py            # writes paper/figures/*.pdf
 ```
 
-## Simulation results
+## Simulation results (results/main.csv)
 
-Declared accuracy 96.3%, tolerance 2 points (violation below 94.3%), delta = 0.05, 20,000-item streams, change at item 5,000. Each cell: detection rate within 15,000 items of the change · median delay in items · mean labels used.
+All random seeds are fixed, so every script reproduces the paper's numbers exactly.
+
+Declared accuracy 96.3%, tolerance 2 points (violation below 94.3%), delta = 0.05, 20,000-item streams, change at item 5,000, 300 runs per cell. Each cell: detection rate · median delay in items · mean labels used.
 
 | Scenario | Fixed 1% audits | Two-tier 1% to 10% | Fixed 10% audits |
 | --- | --- | --- | --- |
-| No shift, false alarms | 0.0% · 200 labels | 0.0% · 240 labels | 0.0% · 2,000 labels |
-| On the boundary (94.3%), false alarms | 0.0% | 1.3% | 2.0% |
-| Abrupt covariate shift to 78% | 99% · 6,532 · 118 | 100% · 878 · 130 | 100% · 894 · 596 |
-| Gradual covariate shift to 78% | 56% · 10,936 · 188 | 100% · 4,301 · 545 | 100% · 4,506 · 1,157 |
-| Mild covariate shift to 92.5% | 2% · 11,557 · 200 | 48% · 8,621 · 1,216 | 52% · 8,190 · 1,646 |
-| Concept drift to 78% | 100% · 6,224 · 116 | 99% · 5,720 · 130 | 100% · 929 · 596 |
+| No shift, false alarms | 0.0% · 201 labels | 0.0% · 237 labels | 0.0% · 2,001 labels |
+| On the boundary (94.3%), false alarms | 0.3% | 1.0% | 3.0% |
+| Abrupt covariate shift to 78% | 100% · 6,417 · 118 | 100% · 874 · 128 | 100% · 934 · 593 |
+| Gradual covariate shift to 78% | 58% · 10,471 · 185 | 100% · 4,501 · 566 | 100% · 4,480 · 1,157 |
+| Mild covariate shift to 92.5% | 2% · 12,585 · 201 | 50% · 8,416 · 1,202 | 44% · 8,125 · 1,701 |
+| Concept drift to 78% | 99% · 6,207 · 115 | 99% · 5,477 · 130 | 100% · 910 · 597 |
 
-Under covariate shift the two-tier design matches the 10% policy's delay with 22% to 47% of its labels. Under concept drift, where confidence does not change, the label-free tier is blind and detection relies on the 1% random-audit floor, which is why that floor must stay above zero.
+Under covariate shift the two-tier design matches the 10% policy's delay with 15% to 49% of its labels. Under concept drift, where confidence does not change, the label-free tier is blind and detection relies on the 1% random-audit floor, which is why that floor must stay above zero.
 
 ## Real-classifier results (results/digits.csv)
 
@@ -61,6 +65,19 @@ Declared accuracy 97.2% (clean test set), violation level 95.2%, 300 runs per co
 | Labeling convention (concept drift) | 77.7% | 5,591 (105) | 4,902 (118) | 881 (586) |
 
 The relative trigger compares the label-free estimate with its own reading on clean test data; an absolute trigger fired constantly on clean data because the estimator read 2 points low, which cost labels but never produced a false finding.
+
+## Label-free verdict baseline (results/label_free_verdict.csv)
+
+What happens if the label-free estimate decides the finding instead of only setting the audit rate? It is re-checked about 78 times per stream with no error control, so ordinary fluctuations eventually cross the trigger. Share of streams with a false finding:
+
+| Condition | Label-free verdict | Two-tier test |
+| --- | --- | --- |
+| Simulation, no shift | 75.3% | 0.0% |
+| Simulation, on the boundary | 100% | 1.0% |
+| Digits, clean, absolute trigger | 100% | 0.0% |
+| Digits, clean, relative trigger | 75.7% | 0.0% |
+
+Label-free signals may direct attention, but they may not decide.
 
 ## Plant-disease case study (in progress)
 
