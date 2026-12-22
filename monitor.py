@@ -157,3 +157,62 @@ def run_stream(conf: np.ndarray, correct: np.ndarray, *, declared_acc: float,
     if trace:
         out.update({"rates": rates, "atc": ests, "wealth_trace": wealth_trace})
     return out
+
+
+# --------------------------------------------------------------------------- general runner
+def run_general(loss: np.ndarray, score: np.ndarray, *, eps_star: float, delta: float,
+                tier1, level: float, policy: AuditPolicy, rng: np.random.Generator,
+                arrival: np.ndarray | None = None, feed: str = "audit",
+                audit_mask: np.ndarray | None = None, trace: bool = False) -> dict:
+    """Two-tier monitor for any per-item loss in [0, 1] and any label-free Tier 1 signal.
+
+    loss[t]     loss of the prediction for item t (only read for audited items)
+    score[t]    label-free model output for item t (confidence, predicted risk, ...)
+    tier1(w)    label-free estimate of the expected loss from a window of scores
+    level       Tier 1 raises the audit rate while tier1(...) > level
+    arrival[t]  time at which item t's label becomes available (default: t, no delay)
+    feed        'audit'   labels enter the test in audit order; the test waits for each
+                          label in turn (valid whatever the delays are)
+                'arrival' labels enter the test in the order they arrive (invalid when
+                          the delay depends on the outcome)
+    audit_mask  items that may be audited (selective labels); default all
+    Returns rejected_at (in the time units of `arrival`), labels used, alerts.
+    """
+    T = len(loss)
+    arrival = np.arange(T, dtype=float) if arrival is None else np.asarray(arrival, float)
+    mon = BettingRiskMonitor(eps_star=eps_star, delta=delta)
+    rate, B = policy.base_rate, policy.check_every
+    audit_times, alerts, rates = [], [], []
+    for start in range(0, T, B):
+        if policy.two_tier and start >= policy.lookback:
+            alarm = tier1(score[start - policy.lookback:start]) > level
+            if alarm and rate != policy.alert_rate:
+                alerts.append(start)
+            rate = policy.alert_rate if alarm else policy.base_rate
+        rates.append((start, rate))
+        idx = np.arange(start, min(start + B, T))
+        pick = idx[rng.random(len(idx)) < rate]
+        if audit_mask is not None:
+            pick = pick[audit_mask[pick]]
+        audit_times.extend(pick.tolist())
+    audit_times = np.asarray(audit_times, dtype=int)
+    if feed == "arrival":
+        order = audit_times[np.argsort(arrival[audit_times], kind="stable")]
+        times = arrival[order]
+    else:                                   # audit order; a label is usable once it and all
+        order = audit_times                 # earlier audited labels have arrived
+        times = np.maximum.accumulate(arrival[order]) if len(order) else order
+    rejected_at, used, wealth_trace = None, 0, []
+    for t, tt in zip(order, times):
+        used += 1
+        done = mon.update(float(loss[t]))
+        if trace:
+            wealth_trace.append((float(tt), mon.wealth))
+        if done:
+            rejected_at = float(tt)
+            break
+    out = {"rejected_at": rejected_at, "audits": used, "audited_total": len(order),
+           "alerts": alerts, "wealth": mon.wealth, "order": order}
+    if trace:
+        out.update({"rates": rates, "wealth_trace": wealth_trace})
+    return out

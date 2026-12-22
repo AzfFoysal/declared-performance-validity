@@ -79,6 +79,20 @@ What happens if the label-free estimate decides the finding instead of only sett
 
 Label-free signals may direct attention, but they may not decide.
 
+## Real-data studies (revision, December 2026)
+
+Two public data sets with natural shifts, in domains the EU AI Act treats as high-risk or that are regulated as medical devices. The data files are not redistributed; download them from the original sources and pass the paths.
+
+| Script | Data | Writes |
+|---|---|---|
+| `exp_readmission.py diabetic_data.csv` | Diabetes 130-US hospitals 1999-2008 (UCI; 101,766 encounters) | `readmission_main.csv`, `declared_uncertainty.csv`, `readmission_stability.csv`, `readmission_label_free.csv` |
+| `exp_credit.py lending_club.db` | Lending Club 2007-2011 loans with final status (39,717 loans; sqlite table `loans`) | `credit_main.csv`, `credit_horizon.csv`, `credit_summary.json` |
+| `exp_credit_lag.py lending_club.db` | as above | `credit_lag_sensitivity.csv` (charge-off assumed 3, 5 or 8 months after last payment) |
+| `exp_rates.py`, `plan_rates.py` | results files | `rate_rule.csv`, `rate_planning.csv` |
+| `figures_v2.py` | results files | `figures/fig_readmission_run.pdf`, `figures/fig_credit_timeline.pdf` |
+
+`monitor.run_general` generalises the monitor to any loss in [0, 1] (e.g. the Brier score), arbitrary label-free Tier-1 signals, per-item outcome arrival times (fed in audit order or in arrival order) and selectively observed outcomes.
+
 ## Plant-disease case study (in progress)
 
 On the machine that holds the trained model and data, from the root of the thesis repository:

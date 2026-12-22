@@ -1,0 +1,6 @@
+study,scenario,false_alarm_rate,detection_rate
+age,no_shift,1.0,
+age,age_abrupt,0.91,0.09
+age,age_gradual,0.9366666666666666,0.06333333333333334
+source,no_shift,1.0,
+source,source_er,0.99,0.01

@@ -1,0 +1,24 @@
+{
+ "age": {
+  "declared": 0.6764519535374868,
+  "n_declared": 4735,
+  "lcb95": 0.6650849310980036,
+  "acc_pre_pool": 0.6587837837837838,
+  "acc_post_pool": 0.5999438396405737,
+  "n_fit": 14206,
+  "n_pre_pool": 4736,
+  "n_post_pool": 46296,
+  "atc_reference": 0.6764519535374868
+ },
+ "source": {
+  "declared": 0.648884801103702,
+  "n_declared": 4349,
+  "lcb95": 0.6367929300668107,
+  "acc_pre_pool": 0.6358620689655172,
+  "acc_post_pool": 0.5966988727858293,
+  "n_fit": 13047,
+  "n_pre_pool": 4350,
+  "n_post_pool": 37260,
+  "atc_reference": 0.648884801103702
+ }
+}

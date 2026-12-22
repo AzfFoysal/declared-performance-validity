@@ -1,0 +1,44 @@
+{
+ "declaration set (2007-09)": {
+  "n": 1959,
+  "default_rate": 0.12557427258805512,
+  "brier": 0.11353942186325797
+ },
+ "declaration set, approved": {
+  "n": 1567,
+  "default_rate": 0.11231652839821314,
+  "brier": 0.10158024948970731
+ },
+ "deployment 2010-11, all": {
+  "n": 32048,
+  "default_rate": 0.14793434847728407,
+  "brier": 0.12633584886533994
+ },
+ "deployment, 36-month": {
+  "n": 22567,
+  "default_rate": 0.10373554304958568,
+  "brier": 0.09447459919060551
+ },
+ "deployment, 60-month": {
+  "n": 9481,
+  "default_rate": 0.25313785465668176,
+  "brier": 0.202173083482968
+ },
+ "deployment, approved": {
+  "n": 25952,
+  "default_rate": 0.125,
+  "brier": 0.11123481498515593
+ },
+ "deployment, 60-month approved": {
+  "n": 6599,
+  "default_rate": 0.22245794817396575,
+  "brier": 0.19140706365207136
+ },
+ "label delay months (median), charged off": 23.0,
+ "label delay months (median), fully paid": 34.0,
+ "first 60-month loan (months since Jan 2010)": 4.0,
+ "approval cut (predicted default)": 0.18042978481433497,
+ "declared brier": 0.11353942186325797,
+ "declared brier, approved": 0.10158024948970731,
+ "n declaration": 1959
+}
